@@ -107,7 +107,7 @@ function makeFighter(x, y, team, isPlayer) {
   return {
     x: x, y: y, homeX: x, homeY: y, team: team, isPlayer: !!isPlayer,
     dirX: team === 0 ? 1 : -1, dirY: 0, hp: 100, ink: 100,
-    fireCd: 0, dead: 0, aiT: 0, tx: x, ty: y, swim: false, moving: false
+    fireCd: 0, sinceShot: 9, outOfInk: false, dead: 0, aiT: 0, tx: x, ty: y, swim: false, moving: false
   };
 }
 function resetMatch() {
@@ -131,7 +131,7 @@ function resetMatch() {
   for (var cy = 0; cy < ROWS; cy++) for (var cx = 0; cx < COLS; cx++)
     if ((cx + cy) % 2 === 0) tctx.fillRect(cx * CELL, cy * CELL, CELL, CELL);
   player = makeFighter(110, H - 110, 0, true);
-  rivals = [makeFighter(W - 110, 110, 1), makeFighter(W - 110, H / 2, 1), makeFighter(W - 200, 110, 1)];
+  rivals = [makeFighter(W - 110, 110, 1), makeFighter(W - 110, H - 110, 1)];
   paint(player.x, player.y, 100, 0);
   rivals.forEach(function (r) { paint(r.x, r.y, 72, 1); });
   timeLeft = MATCH_TIME;
@@ -201,12 +201,17 @@ function nearestFoe(f) {
   });
   return { foe: best, dist: bd };
 }
-function shoot(f, dt) {
+var INK_COST_PLAYER = 2.2, INK_COST_RIVAL = 2.0, INK_RESUME = 30;
+function shoot(f, dt, wantFire) {
   f.fireCd -= dt;
-  if (f.swim || f.ink <= 1) return;
-  if (f.fireCd > 0) return;
-  f.fireCd = f.isPlayer ? 0.085 : 0.17;
-  f.ink = Math.max(0, f.ink - (f.isPlayer ? 2.6 : 2.0));
+  f.sinceShot += dt;
+  var cost = f.isPlayer ? INK_COST_PLAYER : INK_COST_RIVAL;
+  if (f.outOfInk && f.ink >= INK_RESUME) f.outOfInk = false;
+  if (!wantFire || f.swim || f.outOfInk || f.fireCd > 0) return;
+  if (f.ink < cost) { f.outOfInk = true; return; }
+  f.fireCd = f.isPlayer ? 0.085 : 0.22;
+  f.ink -= cost;
+  f.sinceShot = 0;
   var range = f.isPlayer ? 84 : 74;
   var px = f.x + f.dirX * range, py = f.y + f.dirY * range;
   paint(px, py, f.isPlayer ? 36 : 31, f.team);
@@ -217,7 +222,7 @@ function shoot(f, dt) {
   targets.forEach(function (o) {
     if (o.dead > 0) return;
     if (Math.hypot(o.x - px, o.y - py) < 48) {
-      o.hp -= f.isPlayer ? 36 : 26;
+      o.hp -= f.isPlayer ? 36 : 20;
       burstParticles(o.x, o.y, f.team, 6, 180);
       if (o.hp <= 0) splat(o, f.team);
     }
@@ -244,7 +249,7 @@ function moveFighter(f, mx, my, dt) {
   if (!inBlock(nx, f.y)) f.x = Math.max(18, Math.min(W - 18, nx));
   if (!inBlock(f.x, ny)) f.y = Math.max(18, Math.min(H - 18, ny));
   // インク回復
-  var refill = f.swim ? 46 : (f.moving ? 5 : 15);
+  var refill = f.swim ? 70 : (f.sinceShot > 0.3 ? 28 : 0);
   f.ink = Math.min(100, f.ink + refill * dt);
 }
 function updatePlayer(dt) {
@@ -260,11 +265,15 @@ function updatePlayer(dt) {
   player.wantSwim = !!(keys["shift"] || swimTouch);
   moveFighter(player, mx, my, dt);
   // 狙い：動いていない時は一番近い相手の方向
+  var fire = player.moving;
   if (!player.moving) {
     var n = nearestFoe(player);
-    if (n.foe && n.dist < 300) { player.dirX = (n.foe.x - player.x) / n.dist; player.dirY = (n.foe.y - player.y) / n.dist; }
+    if (n.foe && n.dist < 300) {
+      player.dirX = (n.foe.x - player.x) / n.dist; player.dirY = (n.foe.y - player.y) / n.dist;
+      fire = true;
+    }
   }
-  shoot(player, dt);
+  shoot(player, dt, fire);
 }
 function updateRival(r, dt) {
   r.aiT -= dt;
@@ -283,30 +292,30 @@ function updateRival(r, dt) {
       if (tot === 0 || own / tot < 0.5) break;
     }
     // たまにプレイヤーを狙う
-    if (Math.random() < 0.3 && player.dead <= 0) { r.tx = player.x; r.ty = player.y; }
+    if (Math.random() < 0.18 && player.dead <= 0) { r.tx = player.x; r.ty = player.y; }
   }
   var dx = r.tx - r.x, dy = r.ty - r.y;
   var d = Math.hypot(dx, dy);
   var mx = 0, my = 0;
   if (d > 26) { mx = dx / d; my = dy / d; }
-  r.wantSwim = r.ink < 25 && cellAt(r.x, r.y) === 1;
+  r.wantSwim = r.outOfInk && cellAt(r.x, r.y) === 1;
   moveFighter(r, mx, my, dt);
   // 狙い：プレイヤーが近ければそちら
   if (player.dead <= 0) {
     var pd = Math.hypot(player.x - r.x, player.y - r.y);
-    if (pd < 240) { r.dirX = (player.x - r.x) / pd; r.dirY = (player.y - r.y) / pd; }
+    if (pd < 200) { r.dirX = (player.x - r.x) / pd; r.dirY = (player.y - r.y) / pd; }
   }
-  shoot(r, dt);
+  shoot(r, dt, r.moving || pd < 200);
 }
 function step(dt) {
   if (player.dead > 0) {
     player.dead -= dt;
-    if (player.dead <= 0) { player.x = player.homeX; player.y = player.homeY; player.hp = 100; player.ink = 100; }
+    if (player.dead <= 0) { player.x = player.homeX; player.y = player.homeY; player.hp = 100; player.ink = 100; player.outOfInk = false; }
   } else updatePlayer(dt);
   rivals.forEach(function (r) {
     if (r.dead > 0) {
       r.dead -= dt;
-      if (r.dead <= 0) { r.x = r.homeX; r.y = r.homeY; r.hp = 100; r.ink = 100; }
+      if (r.dead <= 0) { r.x = r.homeX; r.y = r.homeY; r.hp = 100; r.ink = 100; r.outOfInk = false; }
     } else updateRival(r, dt);
   });
   // パーティクル
@@ -431,8 +440,8 @@ function updateHUD() {
   el("timer").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
   el("timer").classList.toggle("low", state === "play" && timeLeft <= 10);
   el("inkfill").style.width = player.ink + "%";
-  el("inkbar").classList.toggle("empty", player.ink < 15);
-  el("inkmsg").textContent = player.ink < 15 ? "インク切れ！自分のインクで回復" : "";
+  el("inkbar").classList.toggle("empty", player.outOfInk);
+  el("inkmsg").textContent = player.outOfInk ? "インク切れ！ 自分のインクでイカダッシュすると早く回復" : "";
 }
 
 // ======== 進行 ========
