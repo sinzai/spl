@@ -3,7 +3,7 @@
 // ======== 基本設定 ========
 var W = 960, H = 720, CELL = 24, COLS = W / CELL, ROWS = H / CELL;
 var TOTAL = COLS * ROWS;
-var MATCH_TIME = 60;
+var MATCH_TIME = 30;
 
 var canvas = document.getElementById("game");
 var ctx = canvas.getContext("2d");
@@ -439,9 +439,6 @@ function updateHUD() {
   var t = Math.ceil(timeLeft);
   el("timer").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
   el("timer").classList.toggle("low", state === "play" && timeLeft <= 10);
-  el("inkfill").style.width = player.ink + "%";
-  el("inkbar").classList.toggle("empty", player.outOfInk);
-  el("inkmsg").textContent = player.outOfInk ? "インク切れ！ 自分のインクでイカダッシュすると早く回復" : "";
 }
 
 // ======== 進行 ========

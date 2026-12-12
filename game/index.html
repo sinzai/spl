@@ -16,7 +16,7 @@
     <div class="wrap">
       <header class="hero">
         <h1><span class="t-you">ナワバリ</span><span class="t-rival">バトル</span></h1>
-        <p>60秒で どれだけ塗れるか勝負！ 相手チームより広く 自分のインクで染め上げよう。</p>
+        <p>30秒で どれだけ塗れるか勝負！ 相手チームより広く 自分のインクで染め上げよう。</p>
       </header>
 
       <div class="hud">
@@ -24,25 +24,19 @@
           <div class="label"><span>キミのチーム</span><span class="pct" id="pctYou">0.0%</span></div>
           <div class="bar"><i id="barYou"></i></div>
         </div>
-        <div class="timer" id="timer" role="timer" aria-label="残り時間">1:00</div>
+        <div class="timer" id="timer" role="timer" aria-label="残り時間">0:30</div>
         <div class="team rival">
           <div class="label"><span>あいてチーム</span><span class="pct" id="pctRival">0.0%</span></div>
           <div class="bar"><i id="barRival"></i></div>
         </div>
       </div>
 
-      <div class="inkrow">
-        <span>インク</span>
-        <div class="inkbar" id="inkbar"><i id="inkfill"></i></div>
-        <span id="inkmsg" aria-live="polite"></span>
-      </div>
-
       <div class="stage">
         <canvas id="game" width="960" height="720" role="img" aria-label="バトルステージ"></canvas>
         <div class="count" id="count" aria-live="assertive" hidden></div>
         <div class="overlay" id="startOverlay">
-          <h2>60秒バトル！</h2>
-          <p>移動すると自動でインクを発射するよ。自分のインクの上では「イカダッシュ」で速く動けて、インクも回復する。相手を3回当てるとタオせるよ。</p>
+          <h2>30秒バトル！</h2>
+          <p>移動すると自動でインクを発射するよ。自分のインクの上では「イカダッシュ」で速く動けるよ。インクは無限！相手を3回当てるとタオせるよ。</p>
           <button class="btn" id="startBtn" type="button">バトルスタート！</button>
         </div>
         <div class="overlay" id="resultOverlay" hidden>
@@ -65,8 +59,7 @@
         <ul>
           <li><b>パソコン：</b><span class="key">Enter</span> でスタート、<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> または矢印キーで移動、<span class="key">Shift</span> 長押しでイカダッシュ</li>
           <li><b>スマホ：</b>画面をドラッグした方向へ移動、下のボタンを長押しでイカダッシュ</li>
-          <li>インクは撃つと減るよ。自分のインクの上でイカダッシュすると一気に回復！</li>
-          <li>制限時間60秒が終わった時点で、塗った面積が多いチームの勝ち。</li>
+          <li>制限時間30秒が終わった時点で、塗った面積が多いチームの勝ち。</li>
         </ul>
       </section>
     </div>

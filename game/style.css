@@ -73,10 +73,6 @@ header.hero p { margin: 8px 0 0; color: var(--muted); font-weight: 700; font-siz
 .timer.low { background: #ff4757; color: #fff; box-shadow: 0 4px 0 #a8232f; animation: pulse .5s infinite alternate; }
 @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
 
-.inkrow { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; font-weight: 800; font-size: .85rem; color: var(--muted); }
-.inkbar { flex: 1; height: 14px; border-radius: 99px; background: #0a0c1c; border: 2px solid var(--panel-edge); overflow: hidden; }
-.inkbar i { display: block; transition: width .1s linear; height: 100%; width: 100%; background: linear-gradient(90deg, var(--ink-you-dark), var(--ink-you)); }
-.inkbar.empty i { background: #ff4757; }
 
 /* ---------- Stage ---------- */
 .stage {
@@ -163,5 +159,4 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .timer.low, .count.pop { animation: none; }
-  .bar i, .inkbar i, .btn { transition: none; }
-}
+  .bar i, }
