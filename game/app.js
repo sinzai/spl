@@ -201,7 +201,7 @@ function nearestFoe(f) {
   });
   return { foe: best, dist: bd };
 }
-var INK_COST_PLAYER = 2.2, INK_COST_RIVAL = 2.0, INK_RESUME = 30;
+var INK_COST_PLAYER = 0, INK_COST_RIVAL = 2.0, INK_RESUME = 30;
 function shoot(f, dt, wantFire) {
   f.fireCd -= dt;
   f.sinceShot += dt;
@@ -221,7 +221,7 @@ function shoot(f, dt, wantFire) {
   var targets = f.team === 0 ? rivals : [player];
   targets.forEach(function (o) {
     if (o.dead > 0) return;
-    if (Math.hypot(o.x - px, o.y - py) < 48) {
+    if (Math.hypot(o.x - px, o.y - py) < (o.isPlayer ? 48 : 82)) { // 相手の当たり判定を大きめに
       o.hp -= f.isPlayer ? 36 : 20;
       burstParticles(o.x, o.y, f.team, 6, 180);
       if (o.hp <= 0) splat(o, f.team);
